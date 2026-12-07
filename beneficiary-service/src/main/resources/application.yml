@@ -1,0 +1,21 @@
+server.port: 8081
+spring:
+  application.name: beneficiary-service
+  config.import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:beneficiaries}      # PostgreSQL : jdbc:postgresql://postgres:5432/beneficiaries
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa.hibernate.ddl-auto: update
+  h2.console.enabled: true
+  ai.mcp.server:
+    name: beneficiary-mcp-server
+    version: 1.0.0
+    type: SYNC
+axon:
+  axonserver.servers: ${AXON_SERVER:localhost}
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
