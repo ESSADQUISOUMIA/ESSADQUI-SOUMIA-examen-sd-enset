@@ -1,0 +1,36 @@
+services:
+  axon-server:
+    image: axoniq/axonserver:latest
+    container_name: axon-server
+    ports: ["8024:8024","8124:8124"]
+    environment: [AXONIQ_AXONSERVER_STANDALONE=true]
+    volumes: [axon-data:/axonserver/data,axon-events:/axonserver/events]
+  discovery-service:
+    build:\n      context: .\n      dockerfile: discovery-service/Dockerfile
+    ports: ["8761:8761"]
+  config-service:
+    build:\n      context: .\n      dockerfile: config-service/Dockerfile
+    ports: ["8888:8888"]
+  beneficiary-service:
+    build:\n      context: .\n      dockerfile: beneficiary-service/Dockerfile
+    depends_on: [axon-server,discovery-service]
+    environment: [AXON_SERVERS=axon-server:8124,EUREKA_URL=http://discovery-service:8761/eureka]
+  transfer-service:
+    build:\n      context: .\n      dockerfile: transfer-service/Dockerfile
+    depends_on: [axon-server,discovery-service]
+    environment: [AXON_SERVERS=axon-server:8124,EUREKA_URL=http://discovery-service:8761/eureka]
+  chatbot-service:
+    build:\n      context: .\n      dockerfile: chatbot-service/Dockerfile
+    depends_on: [discovery-service,beneficiary-service,transfer-service]
+    environment: [EUREKA_URL=http://discovery-service:8761/eureka,BENEFICIARY_URL=http://beneficiary-service:8081,TRANSFER_URL=http://transfer-service:8082]
+  gateway-service:
+    build:\n      context: .\n      dockerfile: gateway-service/Dockerfile
+    depends_on: [discovery-service,beneficiary-service,transfer-service,chatbot-service]
+    ports: ["8080:8080"]
+  frontend:
+    build: ./frontend
+    depends_on: [gateway-service]
+    ports: ["5173:5173"]
+volumes:
+  axon-data:
+  axon-events:
