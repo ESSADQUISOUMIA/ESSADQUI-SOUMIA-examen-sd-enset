@@ -1,0 +1,6 @@
+# Central configuration sample. Service-specific environment values can override these.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
