@@ -1,0 +1,14 @@
+flowchart TB
+ UI[React] --> GW[Gateway]
+ GW --> B[Beneficiary Service]
+ GW --> T[Transfer Service]
+ GW --> C[Chatbot MCP]
+ B --> AX[Axon Server]
+ T --> AX
+ B --> E[Eureka]
+ T --> E
+ C --> E
+ GW --> E
+ CFG[Config Server] -. configuration .-> GW
+ CFG -. configuration .-> B
+ CFG -. configuration .-> T
